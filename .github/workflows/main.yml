@@ -28,11 +28,13 @@ jobs:
 
       - name: Instalar y conectar Tailscale
         run: |
-          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
-          Start-Process msiexec.exe -ArgumentList "/i tailscale.msi /quiet /norestart" -Wait
+          winget install --id Tailscale.Tailscale -e --silent --accept-package-agreements --accept-source-agreements
+          $tsPath = (Get-ChildItem -Path "C:\Program Files*\" -Filter "tailscale.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          Start-Service Tailscale -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 5
-          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey="tskey-auth-kfdUcHCRz721CNTRL-j8c8Hi416VTzb6XSohT1VTtNKKji9MR6" --unattended
-          $TailscaleIP = & "C:\Program Files\Tailscale\tailscale.exe" ip -4
+          & $tsPath up --authkey="tskey-auth-kfdUcHCRz721CNTRL-j8c8Hi416VTzb6XSohT1VTtNKKji9MR6" --reset --unattended
+          Start-Sleep -Seconds 3
+          $TailscaleIP = & $tsPath ip -4
           echo "TAILSCALE_IP=$TailscaleIP" >> $env:GITHUB_ENV
 
       - name: Mantener sesion activa
