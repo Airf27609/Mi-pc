@@ -31,7 +31,7 @@ jobs:
           Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
           Start-Process msiexec.exe -ArgumentList "/i tailscale.msi /quiet /norestart" -Wait
           Start-Sleep -Seconds 5
-          & "C:\Program Files\Tailscale\tailscale.exe" up --unattended
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey="tskey-auth-kfdUcHCRz721CNTRL-j8c8Hi416VTzb6XSohT1VTtNKKji9MR6" --unattended
           $TailscaleIP = & "C:\Program Files\Tailscale\tailscale.exe" ip -4
           echo "TAILSCALE_IP=$TailscaleIP" >> $env:GITHUB_ENV
 
