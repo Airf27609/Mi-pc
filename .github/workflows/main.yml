@@ -1,0 +1,47 @@
+name: Windows RDP Tailscale
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 3600
+
+    steps:
+      - name: Configurar RDP y Firewall
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -Value 0
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -Value 0
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "SecurityLayer" -Value 0
+          New-NetFirewallRule -DisplayName "Allow RDP" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Allow
+          Restart-Service TermService -Force
+
+      - name: Crear usuario RDP
+        run: |
+          $Password = -join ((33..126) | Get-Random -Count 16 | % {[char]$_})
+          $SecurePassword = ConvertTo-SecureString $Password -AsPlainText -Force
+          New-LocalUser -Name "Skyro" -Password $SecurePassword -FullName "Skyro" -Description "RDP User"
+          Add-LocalGroupMember -Group "Administrators" -Member "Skyro"
+          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "Skyro"
+          echo "RDP_PASS=$Password" >> $env:GITHUB_ENV
+
+      - name: Instalar y conectar Tailscale
+        run: |
+          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
+          Start-Process msiexec.exe -ArgumentList "/i tailscale.msi /quiet /norestart" -Wait
+          Start-Sleep -Seconds 5
+          & "C:\Program Files\Tailscale\tailscale.exe" up --unattended
+          $TailscaleIP = & "C:\Program Files\Tailscale\tailscale.exe" ip -4
+          echo "TAILSCALE_IP=$TailscaleIP" >> $env:GITHUB_ENV
+
+      - name: Mantener sesion activa
+        run: |
+          Write-Host "========================================="
+          Write-Host "IP Tailscale : $env:TAILSCALE_IP"
+          Write-Host "Usuario      : Skyro"
+          Write-Host "Contrasena   : $env:RDP_PASS"
+          Write-Host "========================================="
+          while ($true) {
+            Start-Sleep -Seconds 60
+          }
