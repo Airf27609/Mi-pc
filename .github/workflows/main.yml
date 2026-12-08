@@ -24,11 +24,11 @@ jobs:
 
       - name: Crear usuario RDP
         run: |
-          $Password = -join ((33..126) | Get-Random -Count 16 | % {[char]$_})
+          $Password = "Hijospta2026"
           $SecurePassword = ConvertTo-SecureString $Password -AsPlainText -Force
-          New-LocalUser -Name "Skyro" -Password $SecurePassword -FullName "Skyro" -Description "RDP User"
-          Add-LocalGroupMember -Group "Administrators" -Member "Skyro"
-          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "Skyro"
+          New-LocalUser -Name "Sub-Zero" -Password $SecurePassword -FullName "Sub-Zero" -Description "RDP User"
+          Add-LocalGroupMember -Group "Administrators" -Member "Sub-Zero"
+          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "Sub-Zero"
           echo "RDP_PASS=$Password" >> $env:GITHUB_ENV
 
       - name: Instalar y conectar Tailscale
@@ -46,7 +46,7 @@ jobs:
         run: |
           Write-Host "========================================="
           Write-Host "IP Tailscale : $env:TAILSCALE_IP"
-          Write-Host "Usuario      : Skyro"
+          Write-Host "Usuario      : Sub-Zero"
           Write-Host "Contrasena   : $env:RDP_PASS"
           Write-Host "========================================="
           while ($true) {
