@@ -6,14 +6,11 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 3600
+    timeout-minutes: 360
 
     steps:
-      - name: Configurar idioma Espanol Latinoamerica
+      - name: Configurar region y teclado latino
         run: |
-          Install-Language -Language es-MX -CopyToSettings
-          Set-SystemPreferredUILanguage -Language es-MX
-          Set-WinUILanguageOverride -Language es-MX
           Set-WinUserLanguageList es-MX, en-US -Force
           Set-Culture -CultureInfo es-MX
 
